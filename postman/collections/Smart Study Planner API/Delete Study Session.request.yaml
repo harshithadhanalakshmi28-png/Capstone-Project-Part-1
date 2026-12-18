@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/sessions/6b24a655fd569dff860fb7c7
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0k0g}}"
+order: 10000

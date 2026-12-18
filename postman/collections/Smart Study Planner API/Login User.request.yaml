@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"ananya.postman@gmail.com\",\r
+
+    \  \"password\": \"YOUR_TEST_PASSWORD"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: YOUR_JWT_TOKEN
+order: 2000

@@ -1,0 +1,24 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/sessions
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"subject\": \"Mathematics\",\r
+
+    \  \"topic\": \"Algebra\",\r
+
+    \  \"studyDate\": \"2026-12-18\",\r
+
+    \  \"duration\": 60,\r
+
+    \  \"reminderTime\": \"18:00\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0k0g}}"
+order: 3000

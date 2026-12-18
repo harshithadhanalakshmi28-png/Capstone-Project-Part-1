@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: " http://localhost:5000/sessions/6b24a655fd569dff860fb7c7/status"
+method: PATCH
+body:
+  type: json
+  content: "{\r\n  \"status\": \"Completed\"\r\n}"
+auth:
+  type: bearer
+  credentials:
+    token: YOUR_JWT_TOKEN
+order: 8000
