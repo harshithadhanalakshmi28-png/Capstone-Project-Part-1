@@ -19,25 +19,26 @@ function Login() {
         });
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+   const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        try {
-            const response = await api.post("/auth/login", formData);
+    try {
+        const response = await api.post("/auth/login", formData);
 
-            localStorage.setItem("token", response.data.token);
-            localStorage.setItem("user", JSON.stringify({
-                id: response.data.id,
-                name: response.data.name,
-                email: response.data.email
-            }));
+        localStorage.setItem("token", response.data.token);
 
-            navigate("/dashboard");
+        localStorage.setItem("user", JSON.stringify({
+            id: response.data.user.id,
+            name: response.data.user.name,
+            email: response.data.user.email
+        }));
 
-        } catch (error) {
-            setMessage(error.response?.data?.message || "Login failed");
-        }
-    };
+        navigate("/dashboard");
+
+    } catch (error) {
+        setMessage(error.response?.data?.message || "Login failed");
+    }
+};
 
     return (
         <div className="auth-container">

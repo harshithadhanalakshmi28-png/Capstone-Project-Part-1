@@ -1,4 +1,5 @@
- import React, { useState, useEffect } from "react";
+ 
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../service/apiService";
 import Navbar from "../components/Navbar";
@@ -14,50 +15,136 @@ function Dashboard() {
     const [editingSession, setEditingSession] = useState(null);
     const [message, setMessage] = useState("");
 
+    const [notificationsEnabled, setNotificationsEnabled] = useState(
+        "Notification" in window &&
+        Notification.permission === "granted"
+    );
+
+    const notifiedReminders = useRef(new Set());
+
     const token = localStorage.getItem("token");
 
-    const config = {
-        headers: {
-            Authorization: `Bearer ${token}`
+    // Enable browser notifications
+    const enableNotifications = async () => {
+        if (!("Notification" in window)) {
+            alert("Your browser does not support notifications.");
+            return;
+        }
+
+        const permission = await Notification.requestPermission();
+
+        if (permission === "granted") {
+            setNotificationsEnabled(true);
+            alert("Study reminders enabled successfully!");
+        } else {
+            setNotificationsEnabled(false);
+            alert("Please allow notifications in your browser settings.");
         }
     };
 
-    const fetchDashboard = async () => {
+    // Fetch dashboard data
+    const fetchDashboard = useCallback(async () => {
         try {
-            const [sessionResponse, todayResponse, progressResponse] =
-                await Promise.all([
-                    api.get("/sessions", config),
-                    api.get("/dashboard/today", config),
-                    api.get("/dashboard/progress", config)
-                ]);
+            const config = {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            };
+
+            const [
+                sessionResponse,
+                todayResponse,
+                progressResponse
+            ] = await Promise.all([
+                api.get("/sessions", config),
+                api.get("/dashboard/today", config),
+                api.get("/dashboard/progress", config)
+            ]);
 
             setSessions(sessionResponse.data.sessions || []);
             setTodaySessions(todayResponse.data.sessions || []);
             setProgress(progressResponse.data);
 
             setMessage("");
+
         } catch (error) {
             setMessage("Unable to load dashboard");
         }
-    };
+    }, [token]);
 
+    // Initial dashboard loading
     useEffect(() => {
         if (!token) {
             navigate("/login");
         } else {
             fetchDashboard();
         }
-    }, []);
+    }, [token, navigate, fetchDashboard]);
 
+    // Check study reminders
+    useEffect(() => {
+        if (!notificationsEnabled) return;
+
+        const checkReminders = () => {
+            const now = new Date();
+
+            const currentTime =
+                String(now.getHours()).padStart(2, "0") +
+                ":" +
+                String(now.getMinutes()).padStart(2, "0");
+
+            const isToday = (date) => {
+                const sessionDate = new Date(date);
+
+                return (
+                    sessionDate.getFullYear() === now.getFullYear() &&
+                    sessionDate.getMonth() === now.getMonth() &&
+                    sessionDate.getDate() === now.getDate()
+                );
+            };
+
+            todaySessions.forEach((session) => {
+                const reminderId =
+                    `${session._id}-${session.studyDate}-${session.reminderTime}`;
+
+                if (
+                    session.status === "Pending" &&
+                    isToday(session.studyDate) &&
+                    session.reminderTime === currentTime &&
+                    !notifiedReminders.current.has(reminderId)
+                ) {
+                    new Notification("Study Reminder", {
+                        body: `Time to study ${session.subject}: ${session.topic}`
+                    });
+
+                    notifiedReminders.current.add(reminderId);
+                }
+            });
+        };
+
+        checkReminders();
+
+        const reminderInterval = setInterval(
+            checkReminders,
+            15000
+        );
+
+        return () => clearInterval(reminderInterval);
+
+    }, [notificationsEnabled, todaySessions]);
+
+    // Edit session
     const handleEdit = (session) => {
         setEditingSession(session);
     };
 
+    // Save session
     const handleSessionSaved = () => {
         setEditingSession(null);
         fetchDashboard();
     };
 
+    // Calculate completion percentage
     const completedPercentage =
         progress.totalSessions > 0
             ? Math.round(
@@ -65,6 +152,7 @@ function Dashboard() {
             )
             : 0;
 
+    // Current date
     const currentDate = new Date().toLocaleDateString("en-US", {
         weekday: "long",
         month: "long",
@@ -90,14 +178,15 @@ function Dashboard() {
 
                 </section>
 
-
                 {/* Progress Overview */}
 
                 <section className="progress-section">
 
                     <div className="section-heading">
                         <div>
-                            <p className="section-eyebrow">YOUR PERFORMANCE</p>
+                            <p className="section-eyebrow">
+                                YOUR PERFORMANCE
+                            </p>
                             <h2>Daily Overview</h2>
                         </div>
 
@@ -162,7 +251,9 @@ function Dashboard() {
                         <div className="progress-track">
                             <div
                                 className="progress-fill"
-                                style={{ width: `${completedPercentage}%` }}
+                                style={{
+                                    width: `${completedPercentage}%`
+                                }}
                             ></div>
                         </div>
 
@@ -175,7 +266,6 @@ function Dashboard() {
 
                 </section>
 
-
                 {/* Today's Sessions */}
 
                 <section className="today-section">
@@ -185,9 +275,21 @@ function Dashboard() {
                             <h2>Today's Schedule</h2>
                         </div>
 
-                        <span className="session-count">
-                            {todaySessions.length} SESSIONS
-                        </span>
+                        <div>
+                            <button
+                                type="button"
+                                onClick={enableNotifications}
+                                disabled={notificationsEnabled}
+                            >
+                                {notificationsEnabled
+                                    ? "✓ Reminders Enabled"
+                                    : "Enable Reminders"}
+                            </button>
+
+                            <span className="session-count">
+                                {todaySessions.length} SESSIONS
+                            </span>
+                        </div>
                     </div>
 
                     {todaySessions.length === 0 ? (
@@ -207,10 +309,15 @@ function Dashboard() {
 
                             {todaySessions.map((session) => (
 
-                                <div className="today-card" key={session._id}>
+                                <div
+                                    className="today-card"
+                                    key={session._id}
+                                >
 
                                     <div className="today-card-top">
-                                        <span className="subject-symbol">✦</span>
+                                        <span className="subject-symbol">
+                                            ✦
+                                        </span>
 
                                         <span
                                             className={`reminder-label ${
@@ -219,7 +326,8 @@ function Dashboard() {
                                                     .replace(" ", "-")
                                             }`}
                                         >
-                                            {session.reminderLabel || session.status}
+                                            {session.reminderLabel ||
+                                                session.status}
                                         </span>
                                     </div>
 
@@ -230,7 +338,9 @@ function Dashboard() {
                                     </p>
 
                                     <div className="today-card-footer">
-                                        <span>◷ {session.reminderTime}</span>
+                                        <span>
+                                            ◷ {session.reminderTime}
+                                        </span>
                                         <span>{session.status}</span>
                                     </div>
 
@@ -243,7 +353,6 @@ function Dashboard() {
                     )}
 
                 </section>
-
 
                 {/* Add or Edit Session */}
 
@@ -261,7 +370,6 @@ function Dashboard() {
                     />
 
                 </section>
-
 
                 {/* All Study Sessions */}
 
@@ -284,7 +392,6 @@ function Dashboard() {
                     />
 
                 </section>
-
 
                 {message && (
                     <p className="dashboard-message">{message}</p>
