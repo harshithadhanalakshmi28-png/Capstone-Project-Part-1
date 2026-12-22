@@ -13,12 +13,14 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(express.json());
 
-const corsOption = {
-    origin: ["http://localhost:3000"],
+ const corsOption = {
+    origin: [
+        "http://localhost:3000",
+        "https://capstone-project-1-mppvo4ps9-smart-study-planner7.vercel.app"
+    ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
 };
-
 app.use(cors(corsOption));
 
 // Welcome Route
