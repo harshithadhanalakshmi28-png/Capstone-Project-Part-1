@@ -49,7 +49,6 @@ Each student can access only their own study sessions through secure authenticat
 
 ```text
 Smart-Study-Planner/
-│
 ├── client/
 │   ├── public/
 │   ├── src/
@@ -67,12 +66,10 @@ Smart-Study-Planner/
 │   │   ├── App.css
 │   │   └── index.js
 │   └── package.json
-│
 ├── server/
 │   ├── server.js
 │   ├── .env.example
 │   └── package.json
-│
 ├── .gitignore
 └── README.md
 ```
@@ -80,8 +77,6 @@ Smart-Study-Planner/
 ## Installation and Setup
 
 ### Prerequisites
-
-Make sure the following tools are installed:
 
 - Node.js
 - MongoDB
@@ -91,22 +86,20 @@ Make sure the following tools are installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_LINK
-cd Smart-Study-Planner
+git clone https://github.com/harshithadhanalakshmi28-png/Capstone-Project-Part-1.git
+cd Capstone-Project-Part-1
 ```
 
 ### 2. Backend Setup
 
-Navigate to the server folder:
+Open a terminal and navigate to the server folder:
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the server folder.
-
-Add the following environment variables:
+Create a `.env` file inside the server folder and add:
 
 ```env
 PORT=5000
@@ -114,30 +107,26 @@ MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 ```
 
-Start the backend server:
+Start the backend:
 
 ```bash
-node server.js
+npm start
 ```
 
-The backend will run at:
+Backend URL:
 
-```text
-http://localhost:5000
-```
+`http://localhost:5000`
 
 ### 3. Frontend Setup
 
-Open another terminal and navigate to the client folder:
+Open another terminal in the project folder and navigate to the client folder:
 
 ```bash
 cd client
 npm install
 ```
 
-Create a `.env` file inside the client folder.
-
-Add:
+Create a `.env` file inside the client folder and add:
 
 ```env
 REACT_APP_API_URL=http://localhost:5000
@@ -149,11 +138,9 @@ Start the frontend:
 npm start
 ```
 
-The frontend will run at:
+Frontend URL:
 
-```text
-http://localhost:3000
-```
+`http://localhost:3000`
 
 ## Environment Variables
 
@@ -277,22 +264,27 @@ The integration was tested by logging in, creating study sessions, viewing the d
 - Errors were corrected through debugging and repeated testing.
 - The final application functionality was checked manually.
 
+
 ## Screenshots
 
-Application screenshots will be added here.
+### 1. Login Page
+![Login Page](screenshots/login.webp)
 
-The screenshots will include:
+### 2. Registration Page
+![Registration Page](screenshots/register.webp)
 
-1. Login Page
-2. Registration Page
-3. Dashboard
-4. Add Study Session
-5. Today's Study Schedule
-6. Daily Progress Summary
+### 3. Dashboard
+![Dashboard](screenshots/dashboard.webp)
 
+### 4. Add Study Session
+![Add Study Session](screenshots/add-session.webp)
+
+### 5. Today's Study Schedule
+![Today's Study Schedule](screenshots/today-schedule.webp)
+
+### 6. Daily Progress Summary
+![Daily Progress Summary](screenshots/daily-progress.webp)
 ## Project Submission
 
-- **GitHub Repository:** To be added
-- **Live Application:** To be added after deployment
-
----
+- **GitHub Repository:** https://github.com/harshithadhanalakshmi28-png/Capstone-Project-Part-1
+- **Live Application:** To be added after deployment.
